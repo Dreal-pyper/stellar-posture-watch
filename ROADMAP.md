@@ -15,7 +15,7 @@ G4 are closed below, on the runs and on the reading of the body against the repo
 and 3.4 did not close it: one maintainer wrote both callers. Every claim here names the run or
 the file it was read from.
 
-Last updated: 2026-12-09T22:40Z (ci: add the supply-chain malware scan gate)
+Last updated: 2026-12-17T13:03Z (test(lock_dev_requirements, render_report): pin render, main, MARKER_PREFIX and MARKER_SUFFIX boundary behaviour)
 rather than three, because a contributor who picked up two of them learned no format at all. The
 organization's `ISSUE_CONTRACT.md` in `posture-sec/.github` defines PI-1: a marker line naming the
 repository, the roadmap row, the kind and the wave tier, then nine numbered sections in the order a
@@ -819,6 +819,31 @@ it is why this repository's value right now is the plumbing rather than the find
   a missing required field and a non-dict entry still return `None` (no previous state);
   `tests/test_state_validation.py` covers both raise paths, all None-returning paths, and second-
   entry validation. **Issue:** #58.
+- [x] **9.70** Pin `render` boundary behaviour in `scripts/lock_dev_requirements.py:136`.
+  Done-when: `tests/test_scripts_lock_dev_requirementspy_render.py` exercises `render()` with
+  boundary inputs (no resolved packages returning the header verbatim, a single package with one
+  hash, and multi-hash continuation formatting with blank-line spacing) and a representative
+  two-package resolution with mocked `subprocess.run` and `urllib.request.urlopen`, using stdlib
+  only and no network; production code, escaping and the hidden state comment are unchanged.
+  **Issue:** #214.
+- [x] **9.71** Pin `main` boundary behaviour in `scripts/lock_dev_requirements.py:148`.
+  Done-when: `tests/test_scripts_lock_dev_requirementspy_main.py` exercises `main()` with
+  boundary inputs (`--check` against stale, current and pinless/missing locks, a missing lock on
+  the write path, an already-current lock, and an unknown option) plus a representative drifted
+  lock rewritten on the write path, capturing stdout and stderr and mocking `render` to avoid the
+  network, using stdlib only. **Issue:** #215.
+- [x] **9.72** Pin `MARKER_PREFIX` boundary behaviour in `scripts/render_report.py:33`.
+  Done-when: `tests/test_scripts_render_reportpy_marker_prefix.py` pins the exact prefix string
+  and shape, round-trips an empty state and a representative finding through
+  `encode_state`/`decode_state`, refuses a prefix missing its trailing space or carrying a
+  different version, and pins the line-start boundary in `fit_body()`; production escaping and
+  the hidden state comment are unchanged. **Issue:** #216.
+- [x] **9.73** Pin `MARKER_SUFFIX` boundary behaviour in `scripts/render_report.py:34`.
+  Done-when: `tests/test_scripts_render_reportpy_marker_suffix.py` pins the exact suffix string
+  and shape, round-trips an empty state and a representative finding through
+  `encode_state`/`decode_state`, refuses a suffix missing its leading space, carrying an extra
+  space or altered to another closer, and pins trailing text and `fit_body()` preservation;
+  production escaping and the hidden state comment are unchanged. **Issue:** #217.
 ## 6. Gates
 
 - [x] **G1** CI green on `main`: `ci / python` passing on the merged commit, and
@@ -884,7 +909,7 @@ it is why this repository's value right now is the plumbing rather than the find
 | 1 | The action | 11 | 11 | 100% |
 | 2 | Public shape | 12 | 13 | 92% |
 | 3 | Real use | 8 | 8 | 100% |
-| 9 (backlog) | Backlog, not scheduled | 70 | 71 | 99% |
+| 9 (backlog) | Backlog, not scheduled | 74 | 75 | 99% |
 | **All phases** | **Readiness total** | **38** | **39** | **97%** |
 | Gates | G1 to G5 | 4 | 5 | 80% |
 <!-- PROGRESS:END -->
@@ -893,6 +918,7 @@ it is why this repository's value right now is the plumbing rather than the find
 
 | Date (UTC) | Change | Tasks |
 | --- | --- | --- |
+| 2026-12-17T13:03Z | Tasks 9.70 to 9.73 close locally: added focused boundary and representative unit tests for `render` and `main` in `scripts/lock_dev_requirements.py` and for `MARKER_PREFIX` and `MARKER_SUFFIX` in `scripts/render_report.py` across four new stdlib-only test modules (`tests/test_scripts_lock_dev_requirementspy_render.py`, `tests/test_scripts_lock_dev_requirementspy_main.py`, `tests/test_scripts_render_reportpy_marker_prefix.py`, `tests/test_scripts_render_reportpy_marker_suffix.py`), adding 25 test cases without touching production code; escaping and the hidden state comment are unchanged. | 9.70, 9.71, 9.72, 9.73 |
 | 2026-11-28T12:55Z | Replace unverified Run 1 (`132891045102` / ledger `65434172`) in `docs/MAINNET_RUN.md` and align 3.3/3.8 notes with a verified live `stellar-gauge check` mainnet run at ledger `65716863` (commit `3a2aad12088d61541c53fb33bcba4b40fa440b93`, `2026-11-28T12:53:16Z`, exit 0, 1 info finding) and explicitly document that `watch.yml` runs on testnet under D-03. | 3.3, 3.8 |
 | 2026-11-25 | Task 3.8 closes: record Tuesday 2026-11-10 scheduled run proof (Run 42826185995, Job 129863979977), verify fallback leave-alone path with no inputs context; earlier 65434172 note in `docs/MAINNET_RUN.md` superseded on 2026-11-28. | 3.8 |
 | 2026-11-25 | Merged dependabot PR #178: routine dependency bump, merged after the roadmap gate asked for this row. No task changes and no behaviour change; the pinned tool and action versions move together. | none ticked |
